@@ -192,7 +192,7 @@ function renderMedia(m){
   }
   if(!loc&&mi.filename)p+='<div class="media-detail">\ud83d\udcce '+E(mi.filename)+' ('+E(mi.mime||'')+', '+Math.round((mi.size||0)/1024)+'KB)</div>';
   if(mi.phone)p+='<div class="media-detail">\ud83d\udcde '+E(mi.first_name||'')+' '+E(mi.last_name||'')+' '+E(mi.phone)+'</div>';
-  if(mi.lat)p+='<div class="media-detail">\ud83d\udccd '+mi.lat+', '+mi.long+'</div>';
+  if(mi.lat)p+='<div class="media-detail">\ud83d\udccd '+E(String(mi.lat))+', '+E(String(mi.long))+'</div>';
   if(mi.url)p+='<div class="media-detail">\ud83d\udd17 '+E(mi.url)+'</div>';
   if(mi.emoji&&mt==='sticker')p+='<div class="media-detail">'+E(mi.emoji)+'</div>';
   if(mt==='poll'){
@@ -335,17 +335,17 @@ class ChatDataWriter:
                 "chat_type": cm.get("type", "private"),
             })
 
-        tabs_json = json.dumps(tabs_data, ensure_ascii=False)
+        tabs_json = json.dumps(tabs_data, ensure_ascii=False).replace("</", "<\\/")
 
         overview_html = self._build_overview_html(users, chats, interrupted)
         users_json = json.dumps(
             {str(k): {"is_bot": v.get("is_bot", False)} for k, v in users.items()},
             ensure_ascii=False,
-        )
+        ).replace("</", "<\\/")
 
         chat_data_chunks = []
         for cid, msgs in self.chat_messages.items():
-            chunk_json = json.dumps(msgs, ensure_ascii=False, default=str)
+            chunk_json = json.dumps(msgs, ensure_ascii=False, default=str).replace("</", "<\\/")
             chat_data_chunks.append(f'chatData["{int(cid)}"]={chunk_json};\n')
         chat_data_js = "".join(chat_data_chunks)
 
@@ -396,19 +396,19 @@ class ChatDataWriter:
                 f'd.setAttribute("data-chat",t.id);\n'
                 f'd.setAttribute("data-name",t.name);\n'
                 f'd.onclick=function(){{switchTab(t.id)}};\n'
-                f'var av=t.avatar?\'<div class="tab-avatar"><img src="\'+t.avatar+\'"></div>\':\'<div class="tab-avatar">\'+t.letter+\'</div>\';\n'
-                f'var bg=t.count?\'<div class="tab-badge">\'+t.count+\'</div>\':"";\n'
-                f'var un=t.username?\' <span class="username">@\'+t.username+\'</span>\':"";\n'
-                f'd.innerHTML=av+\'<div class="tab-info"><div class="tab-name">\'+t.name+un+\'</div><div class="tab-preview">\'+t.preview+\'</div></div><div class="tab-right"><div class="tab-time">\'+t.time+\'</div>\'+bg+\'</div>\';\n'
+                f'var av=t.avatar?\'<div class="tab-avatar"><img src="\'+E(t.avatar)+\'"></div>\':\'<div class="tab-avatar">\'+E(t.letter)+\'</div>\';\n'
+                f'var bg=t.count?\'<div class="tab-badge">\'+E(t.count)+\'</div>\':"";\n'
+                f'var un=t.username?\' <span class="username">@\'+E(t.username)+\'</span>\':"";\n'
+                f'd.innerHTML=av+\'<div class="tab-info"><div class="tab-name">\'+E(t.name)+un+\'</div><div class="tab-preview">\'+E(t.preview)+\'</div></div><div class="tab-right"><div class="tab-time">\'+E(t.time)+\'</div>\'+bg+\'</div>\';\n'
                 f'list.appendChild(d);\n'
                 f'if(t.id!=="overview"){{\n'
                 f'var typeLabel={{private:"Private chat",group:"Group",channel:"Channel"}}[t.chat_type||"private"]||t.chat_type||"";\n'
-                f'var topAv=t.avatar?\'<div class="chat-top-avatar"><img src="\'+t.avatar+\'"></div>\':\'<div class="chat-top-avatar">\'+t.letter+\'</div>\';\n'
-                f'var unH=t.username?\' <span class="username">@\'+t.username+\'</span>\':"";\n'
+                f'var topAv=t.avatar?\'<div class="chat-top-avatar"><img src="\'+E(t.avatar)+\'"></div>\':\'<div class="chat-top-avatar">\'+E(t.letter)+\'</div>\';\n'
+                f'var unH=t.username?\' <span class="username">@\'+E(t.username)+\'</span>\':"";\n'
                 f'var p=document.createElement("div");\n'
                 f'p.className="chat-panel";\n'
                 f'p.id="chat-"+t.id;\n'
-                f'p.innerHTML=\'<div class="chat-top">\'+topAv+\'<div><div class="chat-top-name">\'+t.name+unH+\'</div><div class="chat-top-meta">\'+typeLabel+\' \\u00b7 ID: \'+t.id+\'</div></div></div><div class="messages-area"><div class="msg-loading">Click to load</div></div>\';\n'
+                f'p.innerHTML=\'<div class="chat-top">\'+topAv+\'<div><div class="chat-top-name">\'+E(t.name)+unH+\'</div><div class="chat-top-meta">\'+E(typeLabel)+\' \\u00b7 ID: \'+t.id+\'</div></div></div><div class="messages-area"><div class="msg-loading">Click to load</div></div>\';\n'
                 f'main.appendChild(p);\n'
                 f'}}\n'
                 f'}});\n'

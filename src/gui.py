@@ -709,22 +709,25 @@ function loadDumps() {
             list.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:12px;text-align:center">No dumps yet</div>';
             return;
         }
-        var html = '';
+        list.innerHTML = '';
         dumps.forEach(function(d) {
             var stats = d.stats || {};
-            var msgs = stats.messages || '?';
-            var users = stats.users || '?';
-            var onclick = d.html
-                ? 'window.open("/output/' + esc(d.dir) + '/' + esc(d.html) + '","_blank")'
-                : '';
-            html += '<div class="dump-item" onclick=\'' + onclick + '\'>' +
-                '<div class="dump-icon">B</div>' +
+            var msgs = String(stats.messages || '?');
+            var users = String(stats.users || '?');
+            var item = document.createElement('div');
+            item.className = 'dump-item';
+            if (d.html) {
+                item.addEventListener('click', function() {
+                    window.open('/output/' + encodeURIComponent(d.dir) + '/' + encodeURIComponent(d.html), '_blank');
+                });
+            }
+            item.innerHTML = '<div class="dump-icon">B</div>' +
                 '<div class="dump-info">' +
                 '<div class="dump-name">' + esc(d.bot_name) + '</div>' +
-                '<div class="dump-meta">' + esc(d.date) + ' &middot; ' + msgs + ' msgs, ' + users + ' users</div>' +
-                '</div></div>';
+                '<div class="dump-meta">' + esc(d.date) + ' &middot; ' + esc(msgs) + ' msgs, ' + esc(users) + ' users</div>' +
+                '</div>';
+            list.appendChild(item);
         });
-        list.innerHTML = html;
     })
     .catch(function() {
         document.getElementById('dump-list').innerHTML =
