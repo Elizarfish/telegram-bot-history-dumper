@@ -26,15 +26,27 @@ Bots can't use `messages.getHistory` — Telegram's API forbids it. This tool us
 
 ## Screenshots
 
+### HTML dump — overview with statistics and user list
+
+![Overview](docs/screenshot_dump_overview.png)
+
+### HTML dump — chat view with messages, replies, media
+
+![Chat](docs/screenshot_dump_chat.png)
+
+### HTML dump — documents, edited messages, bot commands
+
+![Chat 2](docs/screenshot_dump_chat2.png)
+
 ### Web GUI — input form
 
 ![Form](docs/screenshot_form.png)
 
-### Dump in progress (SSE real-time log)
+### Web GUI — dump in progress (SSE real-time log)
 
 ![Progress](docs/screenshot_progress.png)
 
-### Dump completed
+### Web GUI — dump completed
 
 ![Done](docs/screenshot_done.png)
 
